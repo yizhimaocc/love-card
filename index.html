@@ -25,7 +25,7 @@
       box-shadow: 0 16px 42px rgba(0, 0, 0, .13);
       border: 1px solid rgba(0, 0, 0, .06);
     }
-    .photo-wrap {
+    .slider {
       position: relative;
       aspect-ratio: 4 / 3;
       margin: 18px 18px 0;
@@ -33,20 +33,49 @@
       overflow: hidden;
       background: #ddd;
     }
-    .photo-wrap img {
+    .slides {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform .35s ease;
+    }
+    .slide {
+      flex: 0 0 100%;
+      height: 100%;
+    }
+    .slide img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
-    .photo-decor {
+    .arrow {
       position: absolute;
-      font-size: 16px;
-      opacity: .65;
-      text-shadow: 0 1px 3px rgba(255,255,255,.8);
+      top: 50%;
+      translate: 0 -50%;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,.78);
+      color: #262522;
+      font-size: 20px;
+      line-height: 36px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,.16);
     }
-    .photo-decor.tl { left: 12px; top: 12px; }
-    .photo-decor.br { right: 12px; bottom: 12px; }
+    .arrow.prev { left: 10px; }
+    .arrow.next { right: 10px; }
+    .counter {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.35);
+      color: #fff;
+      font-size: 13px;
+    }
     .content {
       position: relative;
       padding: 26px 28px 32px;
@@ -59,47 +88,76 @@
       letter-spacing: .08em;
       font-weight: 400;
     }
-    .star {
-      position: absolute;
-      font-size: 18px;
-      opacity: .7;
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
     }
-    .star.left { left: 18px; top: 24px; }
-    .star.right { right: 18px; top: 24px; }
-    .star.mid-left { left: 8px; top: 50%; font-size: 13px; }
-    .star.mid-right { right: 8px; top: 50%; font-size: 13px; }
-    .dot {
-      position: absolute;
-      width: 6px;
-      height: 6px;
+    .dots button {
+      width: 7px;
+      height: 7px;
+      border: 0;
       border-radius: 50%;
-      background: #262522;
-      opacity: .25;
+      background: rgba(38,37,34,.25);
+      cursor: pointer;
+      padding: 0;
     }
-    .dot.one { left: 34px; bottom: 26px; }
-    .dot.two { right: 34px; bottom: 26px; }
-    .dot.three { left: 58px; top: 24px; width: 4px; height: 4px; }
-    .dot.four { right: 58px; top: 24px; width: 4px; height: 4px; }
+    .dots button.active {
+      background: #262522;
+    }
   </style>
 </head>
 <body>
   <main class="card">
-    <div class="photo-wrap">
-      <img src="couple.jpg" alt="合照">
-      <span class="photo-decor tl">✧</span>
-      <span class="photo-decor br">✧</span>
+    <div class="slider" id="slider">
+      <div class="slides" id="slides">
+        <div class="slide"><img src="couple.jpg" alt="合照 1"></div>
+        <!-- 后续新增照片：复制上面这一行，改成 photo2.jpg、photo3.jpg ... -->
+      </div>
+      <button class="arrow prev" id="prev" aria-label="上一张">‹</button>
+      <button class="arrow next" id="next" aria-label="下一张">›</button>
+      <div class="counter" id="counter">1 / 1</div>
     </div>
     <section class="content">
-      <span class="star left">✦</span>
-      <span class="star right">✦</span>
-      <span class="star mid-left">✧</span>
-      <span class="star mid-right">✧</span>
-      <span class="dot three"></span>
-      <span class="dot four"></span>
       <p class="title">于人于物细水长流弥足珍贵</p>
-      <span class="dot one"></span>
-      <span class="dot two"></span>
+      <div class="dots" id="dots"></div>
     </section>
   </main>
+
+  <script>
+    const slides = document.getElementById('slides');
+    const items = Array.from(slides.children);
+    const prev = document.getElementById('prev');
+    const next = document.getElementById('next');
+    const counter = document.getElementById('counter');
+    const dots = document.getElementById('dots');
+    let index = 0;
+    let timer = null;
+
+    items.forEach((_, i) => {
+      const b = document.createElement('button');
+      b.addEventListener('click', () => show(i));
+      dots.appendChild(b);
+    });
+    const dotButtons = Array.from(dots.children);
+
+    function show(i) {
+      index = (i + items.length) % items.length;
+      slides.style.transform = `translateX(-${index * 100}%)`;
+      counter.textContent = `${index + 1} / ${items.length}`;
+      dotButtons.forEach((d, di) => d.classList.toggle('active', di === index));
+      restart();
+    }
+
+    function restart() {
+      if (timer) clearInterval(timer);
+      if (items.length > 1) timer = setInterval(() => show(index + 1), 3500);
+    }
+
+    prev.addEventListener('click', () => show(index - 1));
+    next.addEventListener('click', () => show(index + 1));
+    show(0);
+  </script>
 </body>
 </html>
